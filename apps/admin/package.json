@@ -29,7 +29,7 @@
   "devDependencies": {
     "@netboxplus/config": "workspace:*",
     "@tailwindcss/vite": "4.3.5",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "msw": "3.0.7",
     "tailwindcss": "4.3.5"

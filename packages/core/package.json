@@ -18,7 +18,7 @@
   },
   "devDependencies": {
     "@netboxplus/config": "workspace:*",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "msw": "3.0.7",
     "react": "19.3.1",
