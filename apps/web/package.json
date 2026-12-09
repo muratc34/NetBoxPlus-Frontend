@@ -20,7 +20,7 @@
     "@radix-ui/react-dropdown-menu": "2.2.1",
     "@tanstack/react-query": "5.108.0",
     "hls.js": "1.7.4",
-    "next": "16.4.6",
+    "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-hook-form": "7.92.0",
@@ -29,7 +29,7 @@
   "devDependencies": {
     "@netboxplus/config": "workspace:*",
     "@tailwindcss/postcss": "4.3.5",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "msw": "3.0.7",
     "tailwindcss": "4.3.5"
