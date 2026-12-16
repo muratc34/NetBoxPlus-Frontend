@@ -52,7 +52,9 @@ export function PlaybackProblem({
   const actions =
     code === 'Playback.SubscriptionRequired' ? (
       link(routes.plans(locale), t('player.seePlans'), true)
-    ) : code === 'Playback.AgeRestricted' || code === 'Playback.ProfileNotFound' ? (
+    ) : code === 'Playback.AgeRestricted' ||
+      code === 'Playback.ProfileNotFound' ||
+      code === 'Playback.ProfileLocked' ? (
       link(profilesPath(locale, here), t('player.switchProfile'), true)
     ) : code === 'Playback.NotAvailable' ? null : code === 'Playback.TooManyScreens' ? (
       <>

@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  isProfileOpen,
   maxProfiles,
   problemMessageKey,
   safeNextPath,
@@ -16,6 +17,7 @@ import { useLocale } from '../i18n/translator';
 import { profilesPath, routes, signInPath } from '../routes';
 import { ProfileAvatar } from './profile-avatar';
 import { ProfileDialog } from './profile-dialog';
+import { ProfilePinPrompt } from './profile-pin-prompt';
 import { useProfileSelection } from './profile-selection';
 
 const tile =
@@ -35,6 +37,7 @@ export function ProfilePicker() {
   const { select } = useProfileSelection();
   const [managing, setManaging] = useState(false);
   const [editing, setEditing] = useState<Profile | 'new' | undefined>(undefined);
+  const [opening, setOpening] = useState<Profile | undefined>(undefined);
 
   useEffect(() => {
     if (session.data === null) {
@@ -45,6 +48,15 @@ export function ProfilePicker() {
   const choose = (profile: Profile) => {
     select({ id: profile.id, maxAgeRating: profile.maxAgeRating });
     router.push(next);
+  };
+
+  // A locked profile this session has not opened asks for its PIN first.
+  const pick = (profile: Profile) => {
+    if (isProfileOpen(profile, session.data)) {
+      choose(profile);
+    } else {
+      setOpening(profile);
+    }
   };
 
   return (
@@ -67,23 +79,32 @@ export function ProfilePicker() {
               <button
                 type="button"
                 className={tile}
-                aria-label={managing ? `${profile.name}, ${t('profiles.editNamed')}` : undefined}
+                aria-label={
+                  managing
+                    ? `${profile.name}, ${t('profiles.editNamed')}`
+                    : profile.locked
+                      ? `${profile.name}, ${t('profiles.pin.locked')}`
+                      : undefined
+                }
                 onClick={() => {
                   if (managing) {
                     setEditing(profile);
                   } else {
-                    choose(profile);
+                    pick(profile);
                   }
                 }}
               >
-                <ProfileAvatar
-                  id={profile.id}
-                  name={profile.name}
-                  className={classNames(
-                    'size-24 text-4xl ring-ink-strong transition group-hover:ring-3 group-focus-visible:ring-3 sm:size-32 sm:text-5xl',
-                    managing && 'opacity-60',
-                  )}
-                />
+                <span className="relative">
+                  <ProfileAvatar
+                    id={profile.id}
+                    name={profile.name}
+                    className={classNames(
+                      'size-24 text-4xl ring-ink-strong transition group-hover:ring-3 group-focus-visible:ring-3 sm:size-32 sm:text-5xl',
+                      managing && 'opacity-60',
+                    )}
+                  />
+                  {profile.locked && <LockBadge />}
+                </span>
                 <span className="max-w-full truncate text-ink-muted group-hover:text-ink-strong">
                   {profile.name}
                 </span>
@@ -127,6 +148,19 @@ export function ProfilePicker() {
         </Button>
       )}
 
+      {opening && (
+        <ProfilePinPrompt
+          profile={opening}
+          onOpened={() => {
+            setOpening(undefined);
+            choose(opening);
+          }}
+          onClose={() => {
+            setOpening(undefined);
+          }}
+        />
+      )}
+
       {editing && (
         <ProfileDialog
           profile={editing === 'new' ? undefined : editing}
@@ -136,5 +170,19 @@ export function ProfilePicker() {
         />
       )}
     </main>
+  );
+}
+
+/** The lock in the corner of a profile with a PIN; the button says it in words. */
+function LockBadge() {
+  return (
+    <span
+      aria-hidden="true"
+      className="absolute right-1 bottom-1 flex size-7 items-center justify-center rounded-full bg-black/70 text-white"
+    >
+      <svg viewBox="0 0 24 24" className="size-4" fill="currentColor">
+        <path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5Zm-3 8V7a3 3 0 1 1 6 0v3H9Z" />
+      </svg>
+    </span>
   );
 }

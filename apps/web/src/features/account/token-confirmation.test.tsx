@@ -12,6 +12,7 @@ const session = {
   roles: [],
   permissions: [],
   csrfToken: 'csrf-7',
+  unlockedProfiles: [],
 };
 
 /** As after moving between pages: the session is already known when the page mounts. */

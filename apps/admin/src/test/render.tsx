@@ -38,6 +38,7 @@ export const adminSession = {
   roles: ['Editor'],
   permissions: catalogPermissions,
   csrfToken: 'csrf-admin',
+  unlockedProfiles: [],
 };
 
 /** Signed in with `permissions`; the gateway answers the session. */

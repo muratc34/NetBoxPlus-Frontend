@@ -25,6 +25,7 @@ const session: Session = {
   roles: [],
   permissions: [],
   csrfToken: 'csrf-1',
+  unlockedProfiles: [],
 };
 const server = setupServer();
 

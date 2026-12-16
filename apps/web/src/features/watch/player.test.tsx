@@ -303,6 +303,7 @@ describe('Player', () => {
       ['Profil değiştir', '/tr/profiles?next=%2Ftr%2Fwatch%2Fc1%3Fepisode%3De1'],
     ],
     ['Playback.ProfileNotFound', 404, 'Bu profil artık yok.', ['Profil değiştir', '/tr/profiles?next=']],
+    ['Playback.ProfileLocked', 403, 'Bu profil kilitli.', ['Profil değiştir', '/tr/profiles?next=']],
     ['Playback.TooManyScreens', 409, 'Planının izin verdiği sayıda ekranda', ['Hesabım', '/tr/account']],
   ] as const)('says why it cannot start (%s) and what helps', async (code, status, text, [label, href]) => {
     navigation.search = new URLSearchParams({ episode: 'e1' });

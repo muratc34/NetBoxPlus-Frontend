@@ -92,6 +92,7 @@ export const viewerSession = {
   roles: [],
   permissions: [],
   csrfToken: 'csrf',
+  unlockedProfiles: [],
 };
 
 export const watchingProfile = {
