@@ -131,6 +131,12 @@ pnpm format:check
   `e2e-<koşu>@example.test` açar ve sonunda siler; yarıda kalan koşunun hesabı admin panelinden silinir. Dublajlı film koşunun kendisi:
   `support/catalog-fixture.ts`'teki worker fixture'ı (`dubbedMovie`) admin API'siyle `Uçtan Uca Dublaj <koşu>` filmini açar (13+, ffmpeg'le
   afiş/arka plan/30 sn video, en-US dublaj, tr-TR ve en-US altyazı, yayın) ve worker bitince yayından kaldırıp siler.
+  Güvenlik akışı (`security.spec.ts`, Faz 10; kendi hesabı `e2e-security-<koşu>@example.test`, `afterAll` gateway üzerinden siler, yarıda kalsa da):
+  diğer cihazlar kendi `User-Agent`'ıyla ayrı browser context'leri, girişleri gateway'e istekle (`Credentials` limiti dakikada 10; 429'da
+  `Retry-After` kadar beklenir). Kayıt ve aynı tür ikinci cihaz uyarı üretmez, Firefox üretir → PIN: yanlış şifre, Streaming'den doğrudan 403,
+  yanlış ve doğru PIN, o girişte açık kalır, diğer girişte kilitli → cihaz kapatma (tek, sonra diğerlerinin hepsi; kapatılan sonraki isteğinde
+  girişte) → uyarıyı kapatma: `List-Unsubscribe`'a cookie'siz POST, anahtar, e-postadaki link (açmak bir şey değiştirmez). "Uyarı gelmedi"
+  kontrolü beklemeye değil, sonradan istenen şifre sıfırlama e-postasının gelmesine bağlı.
   Admin akışı (`admin.spec.ts`, admin 5174'te çalışıyor olmalı; `AUTH_ADMIN_EMAIL`/`PASSWORD` `deploy/.env`'den): film + tür, ffmpeg'le
   koşuda üretilen afiş/arka plan, asıl video (Hazır'ı bekler) + en-US dublaj + tr-TR altyazı, fragman, yayın; web'de diller ve
   fragman oynar (yayın Streaming'e event'le ulaştığı için sayfa fragman oynayana kadar yeniden açılır). Fragman 90 sn içinde oynamazsa hata
@@ -146,7 +152,7 @@ pnpm format:check
 - **Lighthouse** (`pnpm e2e:lighthouse`, Playwright'ın `lighthouse` projesi; `pnpm e2e` onu koşmaz): production build ister (dev
   sunucusunda `hmr-client` görürse reddeder). Ölçüt Lighthouse'un **masaüstü** ön ayarı: performans, erişilebilirlik, SEO ≥ 90
   (aramada SEO hariç: sayfa bilerek `noindex`). Ölçülen film ve dizi katalogdaki en çok izlenenler (`sort=Popular`), arama o filmin adıyla. Mobil (yavaş 4G, 4x CPU) da ölçülür ve rapora yazılır, eşik yok (görseller optimizer'dan
-  geçtikten, başlık fontu Inter'e geçtikten ve ana sayfanın kayması giderildikten sonra 84–88; kalan maliyet JS). Raporlar `test-results/` altında
+  geçtikten, başlık fontu Inter'e geçtikten ve ana sayfanın kayması giderildikten sonra 84–88, Faz 10 sonunda 81–84; sunucu yeni açılmışken ilk ölçüm düşük çıkar; kalan maliyet JS). Raporlar `test-results/` altında
   (HTML + JSON).
 
 ## CI ve image'lar
