@@ -59,7 +59,7 @@ const schema = z
   // An English description needs an English name, as Billing asks of every language it keeps.
   .refine((values) => values.descriptionEn === '' || values.nameEn !== '', {
     path: ['nameEn'],
-    message: 'error.Plan.NameRequired',
+    error: 'error.Plan.NameRequired',
   });
 type Values = z.infer<typeof schema>;
 
