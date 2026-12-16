@@ -19,13 +19,14 @@ behind a YARP gateway that keeps browser sessions in httpOnly cookies, so no acc
 - Home page with a billboard that plays the title's trailer, a weekly Top 10, new titles and genre rows; movie, series,
   person and genre pages; search as you type. All of them render on the server, so they work without JavaScript.
 - Sign-up, sign-in, e-mail verification and password reset; up to five profiles per account, each with an age limit
-  that filters what it sees.
+  that filters what it sees and, if wanted, a PIN that keeps the others out.
 - Plans and subscription through Stripe Checkout, managed in Stripe's customer portal.
 - An HLS player with quality, audio language (dubbing) and subtitle choices remembered per profile, a screen limit,
   resume and "continue watching"; My List.
 - Ratings (not for me, like, love) and recommendations from them: "For you" and "More like …" rows on the home page,
   similar titles on every title's page, and a watching history to take titles out of.
-- Account page: changing the e-mail address or the password, invoices, and deleting the account.
+- Account page: changing the e-mail address or the password, invoices, and deleting the account. Its security page
+  lists the devices the account is signed in on, signs them out, and switches the e-mail alert for a new one.
 
 **Admin panel**:
 
@@ -120,10 +121,10 @@ The admin panel is told the gateway's address at build time (`VITE_GATEWAY_URL`;
   draws, as AVIF or WebP.
 - **Tested end to end:** Playwright drives a customer from sign-up through a Stripe test payment, playback with
   dubbing and subtitles, My List, rating a title and getting recommendations from it, the watching history, an
-  e-mail change and account deletion; and an administrator from a new movie
-  through video, dubbing, subtitles and trailer to publishing. Lighthouse scores the catalog pages 98–100 for
-  performance, accessibility and SEO on desktop (search is `noindex` on purpose) and 83–88 for performance on a
-  throttled phone.
+  e-mail change and account deletion; an account's security, with sign-ins from other browsers, a profile's PIN, signing
+  devices out and unsubscribing from the alert; and an administrator from a new movie through video, dubbing,
+  subtitles and trailer to publishing. Lighthouse scores the catalog pages 97–100 for performance, accessibility and
+  SEO on desktop (search is `noindex` on purpose) and 81–84 for performance on a throttled phone.
 
 ## Containers
 
