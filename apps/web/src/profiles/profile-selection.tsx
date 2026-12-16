@@ -56,8 +56,8 @@ const selection = {
 
 /**
  * The chosen profile, from its cookie. Once the account's profiles are known, a signed-in visitor without
- * a choice, or with one that no longer fits (the profile was removed, or its age limit changed, which is
- * dropped), chooses on "Who's watching?" before browsing on.
+ * a choice, or with one that no longer fits (the profile was removed, its age limit changed, or it is locked and this
+ * session has not opened it, which is dropped), chooses on "Who's watching?" before browsing on.
  */
 export function ProfileSelectionProvider({ children }: Readonly<{ children: ReactNode }>) {
   const { locale } = useLocale();
@@ -74,7 +74,7 @@ export function ProfileSelectionProvider({ children }: Readonly<{ children: Reac
     if (!hydrated || !profiles.data) {
       return;
     }
-    if (selected && isStillValid(selected, profiles.data)) {
+    if (selected && isStillValid(selected, profiles.data, session.data?.unlockedProfiles ?? [])) {
       return;
     }
     if (selected) {
@@ -84,7 +84,7 @@ export function ProfileSelectionProvider({ children }: Readonly<{ children: Reac
     if (!isAccountPage(pathname)) {
       router.replace(profilesPath(locale, pathname));
     }
-  }, [hydrated, selected, profiles.data, pathname, router, locale]);
+  }, [hydrated, selected, profiles.data, session.data, pathname, router, locale]);
 
   const value = useMemo(() => ({ selected, ...selection }), [selected]);
   return <ProfileSelectionContext value={value}>{children}</ProfileSelectionContext>;

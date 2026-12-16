@@ -51,6 +51,7 @@ describe('SignUpForm', () => {
           roles: [],
           permissions: [],
           csrfToken: 'c',
+          unlockedProfiles: [],
         }),
       ),
     );

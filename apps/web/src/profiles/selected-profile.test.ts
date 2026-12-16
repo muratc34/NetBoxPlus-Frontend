@@ -36,13 +36,13 @@ describe('isStillValid', () => {
   const profiles = [{ id, name: 'Deniz', maxAgeRating: 'Age7' as const, locked: false }];
 
   it('holds while the profile exists with the same age limit', () => {
-    expect(isStillValid({ id, maxAgeRating: 'Age7' }, profiles)).toBe(true);
+    expect(isStillValid({ id, maxAgeRating: 'Age7' }, profiles, [])).toBe(true);
   });
 
   it('fails for a removed profile or a changed age limit', () => {
-    expect(isStillValid({ id: '0195f0e0-0000-7000-8000-0000000000ff', maxAgeRating: 'Age7' }, profiles)).toBe(
-      false,
-    );
-    expect(isStillValid({ id, maxAgeRating: 'Age18' }, profiles)).toBe(false);
+    expect(
+      isStillValid({ id: '0195f0e0-0000-7000-8000-0000000000ff', maxAgeRating: 'Age7' }, profiles, []),
+    ).toBe(false);
+    expect(isStillValid({ id, maxAgeRating: 'Age18' }, profiles, [])).toBe(false);
   });
 });

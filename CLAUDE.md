@@ -241,6 +241,12 @@ docker build --file apps/admin/Dockerfile --tag netboxplus/admin:local .
   okur (sunucuda boş, hydration uyumlu). Profiller gelince silinmiş ya da yaşı değişmiş bir seçim düşer ve hesap sayfası değilse
   "Kim izliyor?"a gidilir; çıkış seçimi siler. En fazla 5 profil (Auth), ad 32 karakter; silme önce onay ister (Radix Dialog),
   son profilin silinemeyişini backend söyler.
+  **PIN** (Faz 10): kilitli profil (`locked`) seçicide kilit rozetiyle; bu girişte açılmamışsa (`isProfileOpen`: gateway'in `/session`'ı
+  `unlockedProfiles` döner) seçmek PIN penceresi açar (4 rakam, rakam dışı silinir), doğru PIN `POST /session/profiles/{id}/unlock` (gateway oturumu
+  yeniler, `useUnlockProfile` oturumu yeniden sorar) ve profil seçilir; yanlış ve 15 dk kilit metinle. Seçili ama bu girişte açılmamış kilitli profil
+  (başka girişten kalan cookie) yaş değişmiş profil gibi düşer. Profil penceresinde "PIN koy" / "PIN'i değiştir" (yeni PIN + hesap şifresi),
+  "PIN'i kaldır" (sadece şifre); `PUT /auth/profiles/{id}/pin`, sonra profiller ve oturum yeniden sorulur. Oynatıcıda `Playback.ProfileLocked` profil
+  seçimine gönderir.
 - **Katalog sayfaları** (D): ana sayfa (billboard = popülerin görselli ilki, Top 10, Yeni, türe göre; ilk iki tür satırı SSR,
   kalanlar ekrana yaklaşınca `useTitleRow`), `/<dil>/movies` ve `/<dil>/series` (`?genre=<uuid>&sort=Newest&page=N`; tanınmayan
   değer filtresiz ilk sayfaya düşer; ızgara sonu yaklaşınca sonraki sayfayı yükler, "Daha fazla göster" JS'siz de `?page=`'e gider).

@@ -67,6 +67,7 @@ describe('WatchPage', () => {
           roles: [],
           permissions: [],
           csrfToken: 'c',
+          unlockedProfiles: [],
         });
       }),
     );

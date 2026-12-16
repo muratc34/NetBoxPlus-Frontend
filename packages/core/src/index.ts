@@ -105,16 +105,20 @@ export {
 } from './session';
 export {
   ageRatings,
+  isProfileOpen,
   isWithinAgeLimit,
   maxProfiles,
   profileKeys,
   useCreateProfile,
   useProfiles,
   useRemoveProfile,
+  useSetProfilePin,
+  useUnlockProfile,
   useUpdateProfile,
   type AgeRating,
   type Profile,
   type ProfileFields,
+  type ProfilePinChange,
 } from './profiles';
 export {
   securityKeys,

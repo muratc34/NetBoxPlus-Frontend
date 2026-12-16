@@ -2,6 +2,7 @@ import { unwrap, type PublicClients } from '@netboxplus/api';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AgeRating } from './age-ratings';
 import { useGateway } from './gateway';
+import { queryKeys, type Session } from './session';
 
 const readProfiles = (auth: PublicClients['auth']) => auth.GET('/profiles');
 
@@ -56,4 +57,56 @@ export function useRemoveProfile() {
   return useProfileChange((id: string) =>
     unwrap(clients.auth.DELETE('/profiles/{id}', { params: { path: { id } } })),
   );
+}
+
+export interface ProfilePinChange {
+  readonly id: string;
+  /** The account's password, asked again. */
+  readonly password: string;
+  /** Four digits; `null` takes the PIN off. */
+  readonly pin: string | null;
+}
+
+/**
+ * Puts a PIN on a profile, replaces it or takes it off. Every sign-in that had opened the profile has to enter the
+ * new PIN, this one too.
+ */
+export function useSetProfilePin() {
+  const { clients } = useGateway();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, password, pin }: ProfilePinChange) =>
+      unwrap(clients.auth.PUT('/profiles/{id}/pin', { params: { path: { id } }, body: { password, pin } })),
+    onSettled: async () => {
+      await queryClient.invalidateQueries({ queryKey: profileKeys.all });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.session });
+    },
+  });
+}
+
+/**
+ * Opens a locked profile for this session with its PIN. The gateway renews the session at once; the session is asked
+ * again before this resolves, so whoever chooses the profile next finds it open.
+ */
+export function useUnlockProfile() {
+  const { clients } = useGateway();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, pin }: { readonly id: string; readonly pin: string }) =>
+      unwrap(
+        clients.session.POST('/session/profiles/{profileId}/unlock', {
+          params: { path: { profileId: id } },
+          body: { pin },
+        }),
+      ),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.session }),
+  });
+}
+
+/** Whether this session may use the profile: it has no PIN, or the session opened it. */
+export function isProfileOpen(
+  profile: Pick<Profile, 'id' | 'locked'>,
+  session: Pick<Session, 'unlockedProfiles'> | null | undefined,
+): boolean {
+  return !profile.locked || (session?.unlockedProfiles.includes(profile.id) ?? false);
 }

@@ -11,6 +11,7 @@ const session = {
   roles: [],
   permissions: [],
   csrfToken: 'csrf',
+  unlockedProfiles: [],
 };
 
 async function fill(email: string, password: string) {

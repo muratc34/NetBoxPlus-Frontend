@@ -860,6 +860,27 @@ export const tr = {
   'unsubscribe.toSecurity': 'Güvenlik ayarlarına git',
   'error.Unsubscribe.TokenInvalid':
     'Bu bağlantı geçersiz ya da süresi dolmuş. Uyarıları hesabının Güvenlik sayfasından kapatabilirsin.',
+  'validation.pinInvalid': 'PIN 4 rakam olmalı.',
+  'profiles.pin.locked': 'PIN ile kilitli',
+  'profiles.pin.enterTitle': '{name} için PIN',
+  'profiles.pin.enterBody': "Bu profil kilitli. Açmak için 4 haneli PIN'i gir.",
+  'profiles.pin.label': 'PIN',
+  'profiles.pin.open': 'Aç',
+  'profiles.pin.add': 'PIN koy',
+  'profiles.pin.change': "PIN'i değiştir",
+  'profiles.pin.addTitle': '{name} için PIN koy',
+  'profiles.pin.changeTitle': "{name} için PIN'i değiştir",
+  'profiles.pin.body':
+    "PIN'i bilmeyen bu profili seçemez ve onunla izleyemez. Değiştirmek için hesap şifren gerekir.",
+  'profiles.pin.new': 'Yeni PIN',
+  'profiles.pin.hint': '4 rakam.',
+  'profiles.pin.remove': "PIN'i kaldır",
+  'profiles.pin.removeConfirm': "PIN'i kaldır",
+  'error.Profile.PinIncorrect': 'PIN yanlış.',
+  'error.Profile.PinLocked': 'Çok fazla yanlış PIN girildi. 15 dakika sonra tekrar dene.',
+  'error.Profile.PinInvalid': 'PIN 4 rakam olmalı.',
+  'error.Profile.SessionRequired': 'Profili açmak için tekrar giriş yap.',
+  'error.Playback.ProfileLocked': "Bu profil kilitli. Önce PIN'ini girmen gerekiyor.",
 } as const;
 
 export type MessageKey = keyof typeof tr;

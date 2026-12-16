@@ -11,6 +11,7 @@ const session = {
   roles: [],
   permissions: [],
   csrfToken: 'csrf',
+  unlockedProfiles: [],
 };
 const deniz = { id: '0195f0e0-0000-7000-8000-0000000000a1', name: 'Deniz', maxAgeRating: 'Age18' as const };
 const ada = { id: '0195f0e0-0000-7000-8000-0000000000a2', name: 'Ada', maxAgeRating: 'Age7' as const };

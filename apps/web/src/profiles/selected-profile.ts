@@ -29,10 +29,20 @@ export function formatSelectedProfile(profile: SelectedProfile): string {
   return `${profile.id}.${profile.maxAgeRating}`;
 }
 
-/** Whether the chosen profile still exists with the same age limit; otherwise it is chosen again. */
-export function isStillValid(selected: SelectedProfile, profiles: readonly Profile[]): boolean {
+/**
+ * Whether the chosen profile still exists with the same age limit and, if it has a PIN, this session opened it;
+ * otherwise it is chosen again.
+ */
+export function isStillValid(
+  selected: SelectedProfile,
+  profiles: readonly Profile[],
+  unlockedProfiles: readonly string[],
+): boolean {
   return profiles.some(
-    (profile) => profile.id === selected.id && profile.maxAgeRating === selected.maxAgeRating,
+    (profile) =>
+      profile.id === selected.id &&
+      profile.maxAgeRating === selected.maxAgeRating &&
+      (!profile.locked || unlockedProfiles.includes(profile.id)),
   );
 }
 

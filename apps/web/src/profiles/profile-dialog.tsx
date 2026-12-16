@@ -6,6 +6,7 @@ import {
   problemMessageKey,
   useCreateProfile,
   useRemoveProfile,
+  useSetProfilePin,
   useUpdateProfile,
   type Profile,
 } from '@netboxplus/core';
@@ -18,6 +19,7 @@ import { z } from 'zod';
 import { FormAlert, SelectField, TextField } from '../components/form';
 import { messageOf, showProblem } from '../features/account/form-rules';
 import { useLocale } from '../i18n/translator';
+import { pin, pinLength } from './profile-pin';
 
 // Auth's Profile.NameMaxLength.
 export const profileNameMaxLength = 32;
@@ -50,6 +52,7 @@ export function ProfileDialog({
   const update = useUpdateProfile();
   const remove = useRemoveProfile();
   const [confirming, setConfirming] = useState(false);
+  const [pinning, setPinning] = useState(false);
   const form = useForm<Values>({
     resolver: zodResolver(schema),
     defaultValues: { name: profile?.name ?? '', maxAgeRating: profile?.maxAgeRating ?? 'All' },
@@ -89,7 +92,15 @@ export function ProfileDialog({
           aria-describedby={undefined}
           className="fixed top-1/2 left-1/2 z-50 w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-lg bg-surface p-6 shadow-xl sm:p-8"
         >
-          {confirming && profile ? (
+          {pinning && profile ? (
+            <PinSettings
+              profile={profile}
+              onDone={onClose}
+              onBack={() => {
+                setPinning(false);
+              }}
+            />
+          ) : confirming && profile ? (
             <div className="flex flex-col gap-5">
               <Dialog.Title className="font-display text-2xl font-bold text-ink-strong">
                 {t('profiles.deleteTitle')}
@@ -136,15 +147,25 @@ export function ProfileDialog({
               />
               <div className="flex flex-wrap items-center justify-between gap-3">
                 {profile ? (
-                  <Button
-                    variant="ghost"
-                    className="text-red-300"
-                    onClick={() => {
-                      setConfirming(true);
-                    }}
-                  >
-                    {t('profiles.delete')}
-                  </Button>
+                  <div className="flex flex-wrap gap-1">
+                    <Button
+                      variant="ghost"
+                      onClick={() => {
+                        setPinning(true);
+                      }}
+                    >
+                      {t(profile.locked ? 'profiles.pin.change' : 'profiles.pin.add')}
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      className="text-red-300"
+                      onClick={() => {
+                        setConfirming(true);
+                      }}
+                    >
+                      {t('profiles.delete')}
+                    </Button>
+                  </div>
                 ) : (
                   <span />
                 )}
@@ -162,5 +183,98 @@ export function ProfileDialog({
         </Dialog.Content>
       </Dialog.Portal>
     </Dialog.Root>
+  );
+}
+
+const pinSchema = z.object({ pin, password: z.string().min(1, 'validation.required') });
+type PinValues = z.infer<typeof pinSchema>;
+
+const removeSchema = z.object({ pin: z.string(), password: z.string().min(1, 'validation.required') });
+
+/**
+ * Putting a PIN on the profile, changing it or taking it off; the account's password is asked again (a child holding the
+ * session must not change it). Every sign-in that had opened the profile, this one too, asks for the new PIN.
+ */
+function PinSettings({
+  profile,
+  onDone,
+  onBack,
+}: Readonly<{ profile: Profile; onDone: () => void; onBack: () => void }>) {
+  const { t } = useLocale();
+  const change = useSetProfilePin();
+  const [removing, setRemoving] = useState(false);
+  const form = useForm<PinValues>({
+    resolver: zodResolver(removing ? removeSchema : pinSchema),
+    defaultValues: { pin: '', password: '' },
+  });
+  const { errors, isSubmitting } = form.formState;
+
+  const submit = form.handleSubmit(async (values) => {
+    try {
+      await change.mutateAsync({
+        id: profile.id,
+        password: values.password,
+        pin: removing ? null : values.pin,
+      });
+      onDone();
+    } catch (error) {
+      showProblem(error, ['pin', 'password'], form.setError, { 'User.PasswordIncorrect': 'password' });
+    }
+  });
+
+  return (
+    <form noValidate onSubmit={(event) => void submit(event)} className="flex flex-col gap-5">
+      <Dialog.Title className="font-display text-2xl font-bold text-ink-strong">
+        {t(profile.locked ? 'profiles.pin.changeTitle' : 'profiles.pin.addTitle').replace(
+          '{name}',
+          profile.name,
+        )}
+      </Dialog.Title>
+      <p className="text-ink-muted">{t('profiles.pin.body')}</p>
+      {errors.root && <FormAlert tone="error">{messageOf(t, errors.root.message)}</FormAlert>}
+      {!removing && (
+        <TextField
+          label={t('profiles.pin.new')}
+          hint={t('profiles.pin.hint')}
+          type="password"
+          inputMode="numeric"
+          autoComplete="off"
+          maxLength={pinLength}
+          error={messageOf(t, errors.pin?.message)}
+          {...form.register('pin')}
+        />
+      )}
+      <TextField
+        label={t('account.currentPassword')}
+        type="password"
+        autoComplete="current-password"
+        error={messageOf(t, errors.password?.message)}
+        {...form.register('password')}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        {profile.locked && !removing ? (
+          <Button
+            variant="ghost"
+            className="text-red-300"
+            onClick={() => {
+              setRemoving(true);
+              form.clearErrors();
+            }}
+          >
+            {t('profiles.pin.remove')}
+          </Button>
+        ) : (
+          <span />
+        )}
+        <div className="flex gap-3">
+          <Button variant="ghost" onClick={onBack}>
+            {t('profiles.cancel')}
+          </Button>
+          <Button type="submit" disabled={isSubmitting}>
+            {t(removing ? 'profiles.pin.removeConfirm' : 'profiles.save')}
+          </Button>
+        </div>
+      </div>
+    </form>
   );
 }
