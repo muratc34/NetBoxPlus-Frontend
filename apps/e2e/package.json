@@ -11,7 +11,7 @@
   },
   "devDependencies": {
     "@netboxplus/config": "workspace:*",
-    "@playwright/test": "1.65.1",
+    "@playwright/test": "1.66.1",
     "lighthouse": "13.6.0"
   }
 }
