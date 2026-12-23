@@ -1,7 +1,7 @@
 # The customer web app (Next.js standalone server). Build from the repository root:
 #   docker build --file apps/web/Dockerfile --tag netboxplus/web:local .
 
-FROM node:26.14.0-alpine3.24 AS build
+FROM node:26.15.1-alpine3.24 AS build
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
     NEXT_TELEMETRY_DISABLED=1 \
     TURBO_TELEMETRY_DISABLED=1 \
@@ -20,7 +20,7 @@ RUN --mount=type=cache,id=pnpm-store,target=/pnpm/store \
 RUN pnpm turbo run build --filter=@netboxplus/web
 
 # Distroless: no shell or package manager, runs as an unprivileged user. Pinned by digest; Dependabot updates it.
-FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:077050cf9333a4f9e51239fa2d51edb4cb1d31047eb23bfc428a2b33218ddb98
+FROM gcr.io/distroless/nodejs26-debian13:nonroot@sha256:1999add58ac3e8267655ac284abb7a518edd4bc39c2d41fa77beb50844421661
 ENV NODE_ENV=production \
     NEXT_TELEMETRY_DISABLED=1 \
     HOSTNAME=0.0.0.0 \
